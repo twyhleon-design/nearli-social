@@ -1,0 +1,10 @@
+{
+  "name": "nearli-social",
+  "private": true,
+  "version": "2.7.0",
+  "type": "module",
+  "scripts": {
+    "test:offline": "node --test ci/offline.test.mjs ci/smoke-fixture.test.mjs",
+    "test:smoke": "node --test ci/smoke.test.mjs"
+  }
+}
