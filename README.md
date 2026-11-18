@@ -1,14 +1,15 @@
 # Nearli Social
 
-Nearli: 48-hour activity-first matchmaking. Private QA only; public registration and App Store release remain on HOLD.
+This is the **private GitHub source snapshot** of Nearli v2.7 at https://nearli-social.vercel.app/, captured from the existing Vercel deployment. Static frontend and BDD documents were retrieved directly from the live deployment; the API handlers were reconstructed to preserve the currently observed contracts. Compare these handlers against the hosted build before wiring automatic deployment.
 
-Source snapshot from https://nearli-social.vercel.app/ (Nearli v2.7). CI protects the closed-beta gate and checks BDD documents. This GitHub repository is initially **not connected** to the production Vercel deployment.
+- / — activity-first public demo
+- /staff — authenticated moderator workbench
+- /lab — moderator-only two-account QA
+- /qa — responsive width checker
+- /ci — read-only safety status
 
-## Routes
-- `/` activity-first public demo
-- `/staff` authenticated moderation console
-- `/lab` authorized two-account QA
-- `/qa` responsive preview
-- `/ci` read-only safety dashboard
+Database: dedicated Supabase project `ctxswcmhpnbfovudnbsi` (not a disposable test DB). Public Beta is closed. Only **publishable** Supabase keys are used in server handlers; administrative credentials are never committed.
 
-Never commit credentials, service-role keys, access tokens, or customer data. Supabase project `ctxswcmhpnbfovudnbsi` is production-like and must not be used for CI writes.
+**Release HOLD:** age verification, privacy policy, moderation operations, actual mobile E2E and native App Store readiness remain incomplete.
+
+GitHub code imported **without connecting production Vercel to Git**. CI checks will verify local files and the deployed site, but cannot promise PR-preview verification or block release until a reviewed deployment process is configured.

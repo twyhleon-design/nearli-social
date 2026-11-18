@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#43345d">
+<title>Nearli v2.6 · 真人 QA 實測</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#332b44;background:#faf8fb}*{box-sizing:border-box}
+body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #aa84da;outline-offset:2px}
+header{background:linear-gradient(120deg,#31294b,#8862b3);color:#fff;padding:27px max(16px,calc((100vw - 1080px)/2))}
+header a{color:#f3e5ff;font-size:12px}header h1{margin:8px 0;font-size:26px;letter-spacing:-.6px}header p{font-size:12px;line-height:1.8;color:#eee2fa;max-width:650px}
+main{max-width:1110px;margin:auto;padding:22px 16px 90px}.banner{padding:15px 18px;background:#fff1f5;color:#a94e68;border:1px solid #ffd9e2;border-radius:16px;line-height:1.8;font-size:12px;margin-bottom:15px}.banner.good{background:#effdf7;color:#278360;border-color:#d9f5e7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.box{min-width:0;background:white;border-radius:22px;padding:23px;border:1px solid #eee9f1;box-shadow:0 12px 26px #392e5011}.box h2{font-size:18px;margin:0 0 10px}.wide{grid-column:span 2}
+.help{font-size:12px;color:#867c93;line-height:1.75;margin:5px 0 16px}.note{background:#f7f3fa;color:#71647f;border-radius:13px;padding:13px;font-size:12px;line-height:1.75;margin:9px 0 12px}
+.btn{background:#8264ba;border:0;color:#fff;border-radius:11px;font-size:12px;font-weight:800;padding:12px 15px}.btn.secondary{background:#fff;color:#6b587d;border:1px solid #e6dced}.btn.danger{background:#b64d6c}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.form{display:grid;gap:12px}.form label{display:grid;gap:6px;font-size:12px;color:#625970;font-weight:750}.form input,.form textarea,.form select{width:100%;padding:12px 13px;background:#fff;border:1px solid #eae4ee;color:#342944;border-radius:12px;font-size:13px}.form textarea{resize:vertical;min-height:82px}.form .check{display:flex;gap:10px;align-items:flex-start;line-height:1.65}.form .check input{width:auto;margin-top:4px}
+.item{background:#fff;border:1px solid #ede5f1;padding:15px;border-radius:15px;margin-bottom:11px;min-width:0}.item h3{font-size:15px;margin:4px 0 7px}.item p{font-size:12px;line-height:1.75;color:#7d7488;margin:6px 0;overflow-wrap:anywhere}.meta{color:#978a9f;font-size:11px;line-height:1.65}.pill{display:inline-flex;padding:5px 9px;border-radius:20px;background:#f7edf7;color:#8766a0;font-size:10px;font-weight:800}
+.chatlog{height:245px;overflow-y:auto;background:#fbf8fd;border:1px solid #eee6f3;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px}.bubble{padding:10px 13px;border-radius:14px;background:#e9e1f2;font-size:12px;line-height:1.7;max-width:80%;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#ae7ed2;color:white}
+.statusline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}.statusline span{font-size:12px;color:#82748e}.hidden{display:none!important}.inline{display:flex;gap:9px;align-items:center}.inline input{flex:1;min-width:0}.mini{border:1px solid #e5ddec;background:white;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;color:#765b8f}
+#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:99;border-radius:16px;padding:13px 21px;background:#302841;color:#fff;box-shadow:0 14px 40px #342c4b38;max-width:92vw;font-size:12px;line-height:1.7;white-space:pre-wrap}
+@media(max-width:720px){header{padding:23px 18px}header h1{font-size:22px}main{padding:14px 12px 90px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.box{padding:17px;border-radius:18px}.inline{flex-wrap:wrap}.actions button{min-height:42px}.chatlog{height:210px}}
+</style></head>
+<body>
+<header><a href="/staff">← 返回 Nearli 管理後台</a><h1>Nearli · 真人 QA Lab</h1><p>僅供已授權管理員用自己的測試帳號，驗證「個人資料 → 活動發布 → 參與意向 → 主辦確認 → 雙向聊天」完整流程。所有操作都是真正的資料庫操作，不是假資料模擬。新增撤回邀約、活動取消與聊天節流。</p></header>
+<main>
+<div id="gate" class="banner" role="status">正在確認目前的管理員登入狀態…</div>
+<section id="locked" class="box"><h2>需要管理員測試權限</h2><p class="help">請先從相同瀏覽器分頁登入 Nearli 管理後台，再點選「進入真人 QA 實測」。不需要再次寄送 Email。這個頁面不接受網址中的 access token。</p><a class="btn" href="/staff" style="display:inline-block;text-decoration:none">前往管理後台登入</a></section>
+<div id="workspace" class="grid hidden">
+<section class="box">
+ <div class="statusline"><h2>① 我的測試名片</h2><span id="profileStatus">未建立</span></div>
+ <p class="help">先建立本人 QA 名片。只限成年人測試，年齡為自行聲明，並非正式年齡驗證。名片必須由另一位管理員審核。</p>
+ <form id="profileForm" class="form">
+ <label>顯示暱稱<input id="nickname" maxlength="30" required placeholder="例如 QA Explorer"></label>
+ <label>年齡（18 歲以上）<input id="age" type="number" min="18" max="99" required></label>
+ <label>城市<select id="city"><option>Phnom Penh</option><option>Siem Reap</option><option>Other</option></select></label>
+ <label>關於我<textarea id="about" maxlength="300" placeholder="QA 測試用途；請勿填入住址或私人聯絡方式"></textarea></label>
+ <label class="check"><input id="adult" type="checkbox" required><span>我確認已滿 18 歲，理解這是尚未公開的真人 QA 測試。</span></label>
+ <button class="btn" type="submit">儲存／提交審核</button>
+ </form>
+ <p id="profileHelp" class="note">尚未取得資料</p>
+</section>
+<section class="box">
+ <div class="statusline"><h2>② 發起 48 小時微活動</h2><span id="planStatus">需先核准名片</span></div>
+ <p class="help">符合差異化定位：先選活動，再由主辦方決定是否接受參與者。活動需人工審核，並且只寫城市與區域。</p>
+ <form id="planForm" class="form">
+ <label>活動名稱<input id="title" maxlength="80" minlength="5" placeholder="例如：BKK1 咖啡交流" required></label>
+ <label>活動種類<select id="category"><option>☕ 咖啡</option><option>🌿 散步</option><option>🗣 語言</option><option>🍜 美食</option><option>🎨 藝術</option><option>🚲 運動</option></select></label>
+ <label>區域（不是完整地址）<input id="area" minlength="2" maxlength="60" required value="BKK1"></label>
+ <label>活動時間（未來 48 小時）<input id="starts" type="datetime-local" required></label>
+ <label>活動介紹<textarea id="description" minlength="8" maxlength="360" placeholder="公開場所、活動內容及互動方式" required></textarea></label>
+ <button class="btn" id="createPlan" type="submit">提交活動供審核</button>
+ </form>
+</section>
+<section class="box wide">
+ <div class="statusline"><h2>③ 48 小時活動 / 互動</h2><div class="actions"><button class="btn secondary" id="reload">重新整理</button><a href="/staff" class="btn secondary" style="text-decoration:none">切換到審核後台</a></div></div>
+ <p class="help">活動只有在另一個管理員審核通過後，其他帳號才可以表達參與意向。</p>
+ <div id="plans" class="note">尚未載入活動</div>
+</section>
+<section class="box wide">
+ <div class="statusline"><h2>④ 雙向邀約</h2><span id="interestCount">0 筆</span></div>
+ <p class="help">主辦方可以接受或拒絕參與者。聊天只在 accepted 狀態開放。封鎖任一方後，必須立即停止雙方聊天權限。</p>
+ <div id="interests" class="note">尚未載入邀約</div>
+</section>
+<section id="chatPanel" class="box wide hidden">
+ <div class="statusline"><h2>⑤ 雙向同意聊天室</h2><button id="closeChat" class="btn secondary">關閉</button></div>
+ <p class="help" id="chatLabel">僅本次已接受邀約的雙方可聊天。每 8 秒自動同步訊息。</p>
+ <div id="chatlog" class="chatlog"></div>
+ <form id="messageForm" class="form" style="margin-top:12px">
+ <label>訊息<div class="inline"><input id="message" maxlength="500" required placeholder="例如：我們在哪個公開區域見面？"><button class="btn" type="submit">傳送</button><button class="btn secondary" id="refreshChat" type="button">更新</button></div></label>
+ </form>
+</section>
+<section class="box wide">
+ <h2>QA 安全要求</h2>
+ <p class="help">本頁僅提供已授權帳號的封閉整合測試。現在仍無可信身分／年齡驗證、正式運營的檢舉審核 SLA、完整隱私條款及 iOS 實機驗收。請勿邀請未授權的外部用戶。正式 Beta 安全開關仍維持關閉。</p>
+</section>
+</div>
+</main><div id="notice" class="hidden" role="status"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg=null,session=null,user=null,myProfile=null,plans=[],interests=[],activeChat=null,toastTimer=null,loading=false,authorized=false,chatFetching=false;
+function notify(t){const n=$('notice');n.textContent=t;n.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.add('hidden'),4200)}
+function gate(t,good){$('gate').textContent=t;$('gate').className='banner'+(good?' good':'')}
+function storeSession(){if(session)sessionStorage.setItem('nearliStaffSession',JSON.stringify(session));else sessionStorage.removeItem('nearliStaffSession')}
+async function refreshAuth(){
+ if(!session?.refresh_token)throw Error('登入已過期，請返回管理後台登入');
+ const r=await fetch(cfg.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+ const v=await r.json();if(!r.ok||!v.access_token)throw Error('登入驗證已過期，請返回管理後台重新登入');
+ session={access_token:v.access_token,refresh_token:v.refresh_token};storeSession();
+}
+async function api(path,method='GET',body,retry=true){
+ if(!cfg)throw Error('資料庫未連接');
+ let headers={apikey:cfg.key,'Content-Type':'application/json'};
+ if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
+ const r=await fetch(cfg.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+ if(r.status===401&&session?.refresh_token&&retry){await refreshAuth();return api(path,method,body,false)}
+ const raw=await r.text();let v;try{v=raw?JSON.parse(raw):null}catch{v=raw}
+ if(!r.ok)throw Error(v?.message||v?.error_description||v?.msg||v?.error||'HTTP '+r.status);
+ return v;
+}
+function requireApproved(){if(!myProfile||!myProfile.approved)throw Error('自己的名片尚未通過另一位管理員審核')}
+function requireValidTime(x){let d=new Date(x),delta=d.getTime()-Date.now();if(!Number.isFinite(delta)||delta<60000||delta>48*3600*1000)throw Error('請選擇未來 48 小時內的活動時間');return d}
+async function boot(){
+ if(location.hash&&(/access_token|refresh_token/.test(location.hash))){history.replaceState(null,'',location.pathname);gate('請從管理後台開啟此測試頁。登入憑證不接受以網址傳入。',false);return}
+ try{
+  const r=await fetch('/api/staff-config',{cache:'no-store'}),v=await r.json();
+  if(!r.ok||!v?.ready||!v?.url||!v?.key)throw Error('Supabase 公開連線設定不可用');
+  cfg={url:v.url,key:v.key};
+  try{session=JSON.parse(sessionStorage.getItem('nearliStaffSession')||'null')}catch{session=null}
+  if(!session?.access_token){gate('尚未取得管理後台登入狀態。請先在同一瀏覽器分頁登入。');return}
+  user=await api('/auth/v1/user');
+  authorized=await api('/rest/v1/rpc/nearli_staff_status','POST',{});
+  if(authorized!==true){gate('你的帳號未取得 Nearli QA 管理員資格（資料庫拒絕）。');return}
+  $('locked').classList.add('hidden');$('workspace').classList.remove('hidden');
+  gate('授權 QA 管理員已登入。所有操作都會寫入獨立 Nearli Beta 資料庫。',true);
+  await loadAll();
+ }catch(e){gate('無法啟用 QA Lab：'+e.message);notify('登入或權限檢查失敗')}
+}
+async function loadAll(){
+ if(!authorized||loading)return;
+ loading=true;
+ try{
+  const results=await Promise.all([
+    api('/rest/v1/nearli_profiles?select=*&id=eq.'+encodeURIComponent(user.id)),
+    api('/rest/v1/nearli_plans?select=*&order=starts_at.asc&limit=60'),
+    api('/rest/v1/nearli_interests?select=*&order=created_at.desc&limit=120')
+  ]);
+  myProfile=results[0]?.[0]||null;plans=Array.isArray(results[1])?results[1]:[];interests=Array.isArray(results[2])?results[2]:[];
+  draw();
+ }catch(e){notify('資料載入失敗：'+e.message)}finally{loading=false}
+}
+function draw(){
+ $('profileStatus').textContent=myProfile?(myProfile.approved?'✓ 已核准':myProfile.review_status==='rejected'?'已拒絕':'等待審核'):'尚未建立';
+ $('planStatus').textContent=myProfile?.approved?'可以提交':'需先核准名片';
+ $('createPlan').disabled=!myProfile?.approved;
+ if(myProfile){$('nickname').value=myProfile.display_name;$('age').value=myProfile.age;$('city').value=myProfile.city;$('about').value=myProfile.about||'';$('adult').checked=!!myProfile.adult_attested}
+ $('profileHelp').textContent=myProfile?.approved?'此名片已核准。若修改姓名、年齡、城市或簡介，會重新進入待審狀態。':'建立名片後請用另一個管理員帳號在 /staff 審核，不能核准自己的名片。';
+ $('plans').className='';$('interests').className='';
+ $('plans').innerHTML=plans.length?plans.map(p=>{
+  const own=p.creator_id===user.id,already=interests.some(i=>i.plan_id===p.id&&i.user_id===user.id);
+  return '<article class="item"><span class="pill">'+esc(p.category)+' · '+esc(p.status)+(own?' · 我發起':'')+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p><p class="meta">📍 '+esc(p.city)+' / '+esc(p.area)+' · '+esc(new Date(p.starts_at).toLocaleString('zh-TW'))+'</p><div class="actions">'+(!own&&p.status==='approved'&&!already?'<button class="btn" data-act="join" data-id="'+esc(p.id)+'">表達參與意向</button>':'')+(own?'<span class="pill">主辦方</span>'+(p.status==='approved'||p.status==='pending'?'<button class="btn danger" data-act="close-plan" data-id="'+esc(p.id)+'">取消活動</button>':''):already?'<span class="pill">已表達意向</span>':'')+(!own?'<button class="btn secondary" data-act="report" data-plan="'+esc(p.id)+'" data-user="'+esc(p.creator_id)+'">檢舉活動</button>':'')+'</div></article>'
+ }).join(''):'<div class="note">目前沒有已核准的活動。先建立名片並讓另一位管理員核准，才可發起活動。</div>';
+ $('interestCount').textContent=interests.length+' 筆';
+ $('interests').innerHTML=interests.length?interests.map(i=>{
+  let p=plans.find(x=>x.id===i.plan_id),own=!!(p&&p.creator_id===user.id),peer=own?i.user_id:p?.creator_id||'';
+  return '<article class="item"><span class="pill">'+esc(i.status)+'</span><h3>'+esc(p?.title||'活動')+'</h3><p class="meta">'+(own?'參與者':'主辦者')+' '+esc(peer.slice(0,8))+'… · 雙向邀約</p><div class="actions">'+(own&&i.status==='pending'?'<button class="btn" data-act="accept" data-id="'+esc(i.id)+'">接受參與</button><button class="btn secondary" data-act="decline" data-id="'+esc(i.id)+'">拒絕</button>':'')+(i.status==='accepted'?'<button class="btn" data-act="chat" data-id="'+esc(i.id)+'">開啟聊天</button>':'')+(!own&&(i.status==='pending'||i.status==='accepted')?'<button class="btn danger" data-act="withdraw" data-id="'+esc(i.id)+'">撤回參與</button>':'')+(peer?'<button class="btn danger" data-act="block" data-peer="'+esc(peer)+'">封鎖對方</button><button class="btn secondary" data-act="report-peer" data-peer="'+esc(peer)+'" data-plan="'+esc(i.plan_id)+'">檢舉</button>':'')+'</div></article>'
+ }).join(''):'<div class="note">尚未有參與意向。使用另一個已核准的帳號對活動按「表達參與意向」。</div>';
+}
+$('profileForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!authorized)return;
+ const age=Number($('age').value),name=$('nickname').value.trim(),about=$('about').value.trim();
+ if(!name||!Number.isInteger(age)||age<18||age>99||!$('adult').checked){notify('請完成 18 歲以上聲明及必填欄位');return}
+ const body={display_name:name,age,city:$('city').value,about,adult_attested:true};
+ try{if(myProfile)await api('/rest/v1/nearli_profiles?id=eq.'+encodeURIComponent(user.id),'PATCH',body);
+ else await api('/rest/v1/nearli_profiles','POST',Object.assign({id:user.id},body));
+ await loadAll();notify('名片提交成功，請另一位管理員核准');}catch(e){notify('名片儲存失敗：'+e.message)}
+});
+$('planForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!authorized)return;
+ try{
+  requireApproved();const starts=requireValidTime($('starts').value),body={creator_id:user.id,title:$('title').value.trim(),category:$('category').value,description:$('description').value.trim(),city:myProfile.city,area:$('area').value.trim(),starts_at:starts.toISOString()};
+  if(body.title.length<5||body.description.length<8||body.area.length<2)throw Error('標題、介紹或區域資訊不足');
+  await api('/rest/v1/nearli_plans','POST',body);
+  $('planForm').reset();await loadAll();notify('活動已建立並送審。需另一位管理員核准才會公開');
+ }catch(err){notify('活動提交失敗：'+err.message)}
+});
+$('reload').onclick=()=>loadAll();
+$('plans').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b||!authorized)return;
+ const kind=b.dataset.act;
+ try{
+  if(kind==='join'){requireApproved();await api('/rest/v1/nearli_interests','POST',{plan_id:b.dataset.id,user_id:user.id});await loadAll();notify('參與意向已送出')}
+  else if(kind==='close-plan'){if(!confirm('取消此活動後，雙方都無法再發送新聊天訊息。確定取消？'))return;await api('/rest/v1/rpc/nearli_close_own_plan','POST',{p_plan:b.dataset.id});await loadAll();activeChat=null;$('chatPanel').classList.add('hidden');notify('活動已取消，新的聊天訊息已停用')}
+  else if(kind==='report'){let reason=prompt('檢舉理由（5–300 字）');if(!reason)return;reason=reason.trim();if(reason.length<5||reason.length>300)throw Error('理由需 5–300 字');await api('/rest/v1/nearli_reports','POST',{reporter_id:user.id,plan_id:b.dataset.plan,target_user_id:b.dataset.user,reason});notify('檢舉已提交給管理後台')}
+ }catch(err){notify('操作失敗：'+err.message)}
+});
+$('interests').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b||!authorized)return;
+ const action=b.dataset.act;
+ try{
+  if(action==='accept'||action==='decline'){await api('/rest/v1/nearli_interests?id=eq.'+encodeURIComponent(b.dataset.id),'PATCH',{status:action==='accept'?'accepted':'declined'});await loadAll();notify('已更新參與狀態')}
+  else if(action==='withdraw'){if(!confirm('撤回此邀約後無法恢復，並會停止聊天。確定撤回？'))return;await api('/rest/v1/rpc/nearli_withdraw_interest','POST',{p_interest:b.dataset.id});activeChat=null;$('chatPanel').classList.add('hidden');await loadAll();notify('邀約已撤回，聊天已停止')}
+  else if(action==='chat'){await chatLoad(b.dataset.id)}
+  else if(action==='block'){if(!confirm('確定封鎖此人？封鎖後雙方無法繼續互動。'))return;await api('/rest/v1/nearli_blocks','POST',{owner_id:user.id,blocked_id:b.dataset.peer});activeChat=null;$('chatPanel').classList.add('hidden');await loadAll();notify('已封鎖，該關係不應再允許聊天')}
+  else if(action==='report-peer'){let reason=prompt('檢舉理由（5–300 字）');if(!reason)return;reason=reason.trim();if(reason.length<5||reason.length>300)throw Error('理由需 5–300 字');await api('/rest/v1/nearli_reports','POST',{reporter_id:user.id,plan_id:b.dataset.plan,target_user_id:b.dataset.peer,reason});notify('檢舉成功，等待管理員審核')}
+ }catch(err){notify('操作失敗：'+err.message)}
+});
+async function chatLoad(id){
+ if(chatFetching || !authorized || !id) return;
+ const interest=interests.find(i=>i.id===id);
+ if(!interest||interest.status!=='accepted')throw Error('沒有已雙向同意的邀約');
+ const plan=plans.find(p=>p.id===interest.plan_id);
+ const roomClosed=!plan||plan.status!=='approved'||new Date(plan.starts_at).getTime()+24*3600*1000<=Date.now();
+ const firstOpen=activeChat!==id||$('chatPanel').classList.contains('hidden');
+ chatFetching=true;
+ try{
+  activeChat=id;
+  $('chatPanel').classList.remove('hidden');
+  $('chatLabel').textContent=roomClosed?'此活動已取消或超過聊天期限。歷史訊息可讀，但不能再發送。':'雙向同意聊天室 · 每 8 秒同步 · 活動開始後 24 小時結束發訊';
+  $('message').disabled=roomClosed;
+  $('messageForm').querySelector('button[type="submit"]').disabled=roomClosed;
+  const pane=$('chatlog'),scrollPinned=(pane.scrollTop+pane.clientHeight >= pane.scrollHeight-45);
+  const messages=await api('/rest/v1/nearli_messages?select=*&interest_id=eq.'+encodeURIComponent(id)+'&order=created_at.asc&limit=120');
+  pane.innerHTML=messages.length?messages.map(m=>'<div class="bubble '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.body)+'</div>').join(''):'<div class="note">尚無訊息，可以從活動共同興趣開始。</div>';
+  if(firstOpen||scrollPinned)pane.scrollTop=pane.scrollHeight;
+  if(firstOpen)$('chatPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }finally{chatFetching=false}
+}
+window.setInterval(()=>{
+ if(activeChat && !document.hidden && authorized && !chatFetching)
+   chatLoad(activeChat).catch(e=>{if(/session|token|401|JWT/i.test(e.message))notify('登入已過期，請重新驗證');});
+},8000);
+$('messageForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!activeChat)return;
+ let i=interests.find(x=>x.id===activeChat),p=i&&plans.find(x=>x.id===i.plan_id);
+ if(!i||i.status!=='accepted'||!p){notify('邀約尚未完成雙向同意');return}
+ if(p.status!=='approved'||new Date(p.starts_at).getTime()+24*3600*1000<=Date.now()){notify('活動已取消或聊天期限已到');return}
+ let recipient=p.creator_id===user.id?i.user_id:p.creator_id;
+ const body=$('message').value.trim();if(!body||body.length>500)return;
+ try{await api('/rest/v1/nearli_messages','POST',{interest_id:i.id,sender_id:user.id,recipient_id:recipient,body});$('message').value='';await chatLoad(i.id);notify('訊息送出')}catch(e){notify(/Too many messages/i.test(e.message)?'發送太頻繁：每 60 秒最多 12 則訊息。':'訊息遭拒或傳送失敗：'+e.message)}
+});
+$('refreshChat').onclick=()=>activeChat&&chatLoad(activeChat).catch(e=>notify(e.message));
+$('closeChat').onclick=()=>{$('chatPanel').classList.add('hidden');activeChat=null};
+boot();
+})();
+</script></body></html>

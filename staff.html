@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Nearli · 審核後台 v2.4</title><style>
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#302a3e;background:#f9f7fb}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b38bee;outline-offset:2px}a{color:inherit}.header{background:linear-gradient(135deg,#2b2247,#694c91);color:#fff;padding:26px clamp(18px,5vw,70px)}.header b{font-size:23px}.header p{max-width:700px;color:#e0d6eb;line-height:1.7;font-size:13px}.header a{font-size:12px;color:#ecdcfa}.page{max-width:1120px;margin:0 auto;padding:24px 20px 90px}.notice{border-radius:14px;background:#f1ebfa;color:#6b5d82;padding:14px 17px;font-size:12px;line-height:1.8;margin-bottom:18px}.notice.error{background:#fff0f2;color:#ad455e}.notice.good{background:#edfcf7;color:#27775d}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.panel{background:#fff;border:1px solid #efe8f3;border-radius:20px;padding:22px;box-shadow:0 10px 28px #38294d0b;min-width:0}.wide{grid-column:span 2}.panel h2{font-size:19px;margin:0 0 13px}.panel p{color:#867b8e;font-size:12px;line-height:1.8}.field{display:grid;gap:7px;margin-bottom:14px;font-size:12px;font-weight:700;color:#655975}.field input,.field textarea{width:100%;border:1px solid #e8e0ee;background:#fdfbff;border-radius:11px;padding:12px;color:#282136;font-size:13px}.field textarea{min-height:72px;resize:vertical}.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:800;font-size:12px;background:#7860bc;color:white}.btn.alt{border:1px solid #e9dff1;background:#fff;color:#6e5b83}.btn.danger{background:#b54e6b}.btn[disabled]{opacity:.45;cursor:not-allowed}.btn-row{display:flex;flex-wrap:wrap;gap:8px}.small{font-size:11px;color:#93899c;line-height:1.65}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.tabs button{padding:11px 13px;border-radius:12px;background:#fff;border:1px solid #ede6f1;color:#6d627a;font-weight:800;font-size:12px}.tabs button.selected{background:#f7e9f0;border-color:#f1c5d9;color:#d55580}.queue{display:grid;gap:14px}.case{border:1px solid #eee7f2;border-radius:17px;background:#fff;padding:19px}.case h3{font-size:16px;margin:0 0 9px}.case p{font-size:12px;color:#706780;line-height:1.75;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.meta{font-size:11px;color:#928699}.pill{display:inline-block;background:#fff0f5;color:#df698b;padding:6px 9px;border-radius:20px;font-weight:800;font-size:10px;margin-bottom:10px}.case .field{margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.audit{width:100%;border-collapse:collapse;font-size:11px}.audit td,.audit th{padding:11px 8px;border-bottom:1px solid #f1edf4;text-align:left;vertical-align:top}.audit th{color:#857892}.none{padding:28px;text-align:center;color:#8c809a;background:#fff;border:1px solid #eee7f2;border-radius:18px}.hidden{display:none!important}.boot{font-size:12px;background:#f5f0f9;color:#594c6e;padding:15px;border-radius:13px;line-height:1.8}.boot code{white-space:normal;overflow-wrap:anywhere;background:#eae0f1;border-radius:7px;padding:3px 5px}.stat{padding:14px;background:#faf7fd;border-radius:14px;display:flex;gap:8px;justify-content:space-between}.stat b{font-size:18px;color:#6852a3}@media(max-width:700px){.header{padding:24px 17px}.header b{font-size:20px}.page{padding:16px 13px 80px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:16px}.case{padding:16px}.tabs button{flex:1;min-width:90px}.audit td,.audit th{padding:7px 4px}.btn{min-height:41px}}
+</style></head><body><header class="header"><a href="/">← 返回 Nearli</a><div><b>Nearli · Trust & Safety</b></div><p>會員、48 小時活動與檢舉的人工審核後台。所有內容僅由資料庫核准的管理員讀取及操作，處理行為會留下可稽核記錄。</p></header><main class="page"><div id="globalNotice" class="notice">正在確認資料庫連線與登入狀態…</div><div id="smtpNotice" class="notice" style="display:none" role="alert"></div><div class="grid">
+<section class="panel" id="authPanel"><h2>管理員 Email 登入</h2><p>使用 Supabase Email OTP；若系統寄送 Magic Link，請將 Supabase 的 Site URL 與 Redirect URL 設為本站 /staff。</p><form id="emailForm"><label class="field">Email<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="btn" id="sendEmailBtn">寄送驗證 Email</button><p class="small" style="margin-top:9px">如果顯示 email rate limit exceeded，表示 Supabase 預設寄信額度已用完，請勿一直重送。可<a href="https://supabase.com/dashboard/project/ctxswcmhpnbfovudnbsi/auth/smtp" target="_blank" rel="noopener">設定自訂 SMTP</a>，或使用已收到且仍有效的驗證連結。</p></form><form id="otpForm" class="hidden"><label class="field">6 位數驗證碼<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label><button class="btn">驗證登入</button></form><div class="small">Email 驗證只建立登入身分，**不會**自動授予管理員權限。管理員名單只能由資料庫擁有者核准。</div><div id="signedIn" class="hidden"><p id="accountLabel"></p><div class="btn-row"><button class="btn alt" id="copyId">複製我的 User ID</button><a href="/lab" class="btn" style="text-decoration:none">進入真人 QA 實測</a><button class="btn alt" id="logout">登出</button></div></div></section>
+<section class="panel"><h2>操作權限狀態</h2><div id="roleStatus" class="notice">尚未確認管理員身份</div><div class="boot">首次啟用：登入完成後先取得 User ID，資料庫擁有者需在 Supabase SQL Editor 手動將此 ID 加入 <code>private.nearli_moderators</code>。不會自動提升帳號權限。</div><div class="btn-row" style="margin-top:12px"><button class="btn alt" id="refreshRole">重新檢查權限</button><a class="btn alt" href="https://supabase.com/dashboard/project/ctxswcmhpnbfovudnbsi" target="_blank" rel="noopener" style="text-decoration:none">開啟 Supabase</a></div></section>
+<section id="moderationPanel" class="panel wide hidden"><h2>待處理審核項目</h2><div class="tabs"><button data-tab="profiles" class="selected">會員 <span id="countProfiles">0</span></button><button data-tab="plans">活動 <span id="countPlans">0</span></button><button data-tab="reports">檢舉 <span id="countReports">0</span></button><button data-tab="audit">操作紀錄</button></div><div id="queue" class="queue"></div><button class="btn alt" id="reloadQueue" style="margin-top:16px">重新整理清單</button></section>
+</div></main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let config=null,session=null,user=null,role=false,currentTab="profiles",queue={profiles:[],plans:[],reports:[],audit:[]},email="";
+const notice=(t,kind="")=>{$("globalNotice").textContent=t;$("globalNotice").className="notice "+kind};
+function save(){if(session)sessionStorage.setItem("nearliStaffSession",JSON.stringify(session));else sessionStorage.removeItem("nearliStaffSession")}
+async function req(path,method="GET",body,authenticated=true){
+ if(!config)throw Error("後端設定尚未完成");
+ const headers={"apikey":config.key,"Content-Type":"application/json"};
+ if(authenticated&&session)headers.Authorization="Bearer "+session.access_token;
+ const r=await fetch(config.url+path,{method,headers,body:body?JSON.stringify(body):undefined});
+ const raw=await r.text();let result;try{result=raw?JSON.parse(raw):null}catch{result=raw}
+ if(!r.ok)throw Error(result?.message||result?.msg||result?.error_description||result?.error||"HTTP "+r.status);
+ return result;
+}
+async function signedIn(){
+ if(!session)return;
+ user=await req("/auth/v1/user");
+ $("emailForm").classList.add("hidden");$("otpForm").classList.add("hidden");
+ $("signedIn").classList.remove("hidden");
+ $("accountLabel").textContent="Email："+(user.email||"")+" · User ID："+user.id;
+ await checkRole();
+}
+async function checkRole(){
+ if(!user){$("roleStatus").textContent="尚未登入";return}
+ try{
+ role=await req("/rest/v1/rpc/nearli_staff_status","POST",{});
+ $("roleStatus").textContent=role?"已授權為 Nearli 審核管理員":"這個帳號尚未獲得管理員權限（拒絕讀取審核資料）";
+ $("roleStatus").className="notice "+(role?"good":"error");
+ $("moderationPanel").classList.toggle("hidden",!role);
+ if(role)await refresh();
+ }catch(e){role=false;$("moderationPanel").classList.add("hidden");$("roleStatus").textContent="權限檢查失敗："+e.message}
+}
+function textRow(k,v){return '<p class="meta">'+esc(k)+'：'+esc(v)+'</p>'}
+function draw(){
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("selected",b.dataset.tab===currentTab));
+ $("countProfiles").textContent=queue.profiles.length;$("countPlans").textContent=queue.plans.length;$("countReports").textContent=queue.reports.length;
+ const items=queue[currentTab]||[];
+ if(!items.length){$("queue").innerHTML='<div class="none">目前沒有此類待審項目</div>';return}
+ if(currentTab==="audit"){
+ $("queue").innerHTML='<div style="overflow:auto"><table class="audit"><thead><tr><th>時間</th><th>對象</th><th>決定</th><th>備註</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(new Date(i.happened_at).toLocaleString("zh-TW"))+'</td><td>'+esc(i.target_type)+'</td><td>'+esc(i.decision)+'</td><td>'+esc(i.note)+'</td></tr>').join("")+'</tbody></table></div>';
+ return}
+ $("queue").innerHTML=items.map(i=>{
+ const type=currentTab==="profiles"?"profile":currentTab==="plans"?"plan":"report";
+ let head=type==="profile"?i.display_name:type==="plan"?i.title:"檢舉 #"+i.id.slice(0,8);
+ let details=type==="profile"?textRow("城市、年齡",i.city+" · "+i.age+" 歲")+textRow("自我介紹",i.about)+textRow("成年聲明",i.adult_attested?"是":"否")
+ :type==="plan"?textRow("類型",i.category)+textRow("說明",i.description)+textRow("區域",i.city+" · "+i.area)+textRow("時間",new Date(i.starts_at).toLocaleString("zh-TW"))
+ :textRow("原因",i.reason)+textRow("目標帳號",i.target_user_id||"未提供")+textRow("相關活動",i.plan_id||"無");
+ const actions=type==="report"?[['reviewed','標記已審','alt'],['actioned','採取處置','danger']]:type==="plan"?[['approve','核准活動',''],['reject','拒絕','danger']]:[['approve','核准會員',''],['reject','拒絕','danger']];
+ return '<article class="case"><span class="pill">'+esc(type.toUpperCase())+' · 待審</span><h3>'+esc(head)+'</h3>'+details+'<div class="small">項目 ID：'+esc(i.id)+'</div><label class="field">審核備註（最多 400 字）<textarea data-note="'+esc(i.id)+'" maxlength="400" placeholder="請記錄核准或拒絕的理由"></textarea></label><div class="actions">'+actions.map(([act,title,sty])=>'<button class="btn '+sty+'" data-review="'+esc(act)+'" data-kind="'+esc(type)+'" data-id="'+esc(i.id)+'">'+title+'</button>').join("")+'</div></article>'
+ }).join("");
+}
+async function refresh(){queue=await req("/rest/v1/rpc/nearli_staff_queue","POST",{});for(const k of ["profiles","plans","reports","audit"])queue[k]=Array.isArray(queue[k])?queue[k]:[];draw();notice("審核清單已載入。所有操作會留下操作紀錄。","good")}
+async function boot(){
+ try{
+  const r=await fetch("/api/staff-config",{cache:"no-store"}),d=await r.json();
+  if(!r.ok||!d.ready||!d.url||!d.key)throw Error("審核後端尚不可用");
+  config=d;notice("管理後台已連接獨立 Supabase。尚未登入或取得審核權限。");
+  const hash=new URLSearchParams(location.hash.slice(1));
+  if(hash.has("access_token")&&hash.has("refresh_token")){
+    session={access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token")};save();
+    history.replaceState(null,"",location.pathname+location.search);
+  }else{
+    try{session=JSON.parse(sessionStorage.getItem("nearliStaffSession")||"null")}catch{session=null}
+  }
+  if(session){try{await signedIn()}catch(e){session=null;user=null;save();notice("登入已失效，請重新驗證："+e.message,"error")}}
+ }catch(e){notice("無法連接審核後端："+e.message,"error")}
+}
+$("emailForm").addEventListener("submit",async e=>{e.preventDefault();email=$("email").value.trim().toLowerCase();const send=$("sendEmailBtn");if(send.disabled)return;send.disabled=true;send.textContent="正在寄送…";try{
+ const path="/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+"/staff");
+ await req(path,"POST",{email,create_user:true},false);
+ $("emailForm").classList.add("hidden");$("otpForm").classList.remove("hidden");
+ notice("請查看 Email。可輸入六位數驗證碼；如果收到登入連結，請確認 Supabase 已允許 /staff 回跳。","good");
+}catch(err){const limit=/rate limit|429|over_email_send_rate_limit/i.test(err.message||"");if(limit){$("smtpNotice").style.display="block";$("smtpNotice").className="notice error";$("smtpNotice").textContent="Supabase 專案的 Email 每小時寄送額度已達上限。這不是帳號或密碼錯誤。暫停重送；若要正常測試多個真人帳號，請在 Supabase Authentication → SMTP Settings 設定自己的郵件寄送服務。";notice("寄送登入信失敗：email rate limit exceeded（專案寄信限額）","error")}else notice("寄送登入信失敗："+err.message,"error");}finally{send.disabled=false;send.textContent="寄送驗證 Email"}});
+$("otpForm").addEventListener("submit",async e=>{e.preventDefault();try{
+ const s=await req("/auth/v1/verify","POST",{email,token:$("otp").value.trim(),type:"email"},false);
+ if(!s?.access_token)throw Error("沒有收到登入憑證");
+ session={access_token:s.access_token,refresh_token:s.refresh_token};save();await signedIn();
+ notice("已登入；管理員權限由資料庫核實。","good");
+}catch(err){notice("驗證失敗："+err.message,"error")}});
+$("logout").onclick=()=>{session=null;user=null;role=false;save();$("signedIn").classList.add("hidden");$("moderationPanel").classList.add("hidden");$("emailForm").classList.remove("hidden");$("roleStatus").textContent="已登出";notice("已登出")};
+$("copyId").onclick=()=>{if(user&&navigator.clipboard)navigator.clipboard.writeText(user.id).then(()=>notice("已複製 User ID")).catch(()=>notice("無法複製，請手動選取"))};
+$("refreshRole").onclick=()=>checkRole().catch(e=>notice(e.message,"error"));
+$("reloadQueue").onclick=()=>refresh().catch(e=>notice(e.message,"error"));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{currentTab=b.dataset.tab;draw()}));
+$("queue").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-review]");if(!b||!role)return;
+ const kind=b.dataset.kind,decision=b.dataset.review,id=b.dataset.id;
+ const note=$("queue").querySelector('textarea[data-note="'+id+'"]')?.value.trim()||"";
+ if(!note){notice("請先填寫審核備註，以便保留處理紀錄。","error");return}
+ if(["reject","actioned"].includes(decision)&&!confirm("此操作可能拒絕或封鎖用戶，確定執行嗎？"))return;
+ b.disabled=true;
+ try{
+   await req("/rest/v1/rpc/nearli_staff_decide","POST",{kind,target:id,decision,note});
+   await refresh();notice("已儲存審核決定與稽核紀錄","good");
+ }catch(err){notice("處理失敗："+err.message,"error")}
+ finally{b.disabled=false}
+});
+boot();
+})();
+</script></body></html>
