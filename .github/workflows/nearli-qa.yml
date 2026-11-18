@@ -1,29 +1,30 @@
-name: Nearli CI and BDD
+name: Nearli QA on trusted Mac
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  source-and-bdd:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  verify:
+    if: github.repository == 'twappleon/nearli-social' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, ARM64, nearli-mac]
+    timeout-minutes: 15
     steps:
+      - name: Verify local Mac and Node.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 20) process.exit(1)'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Validate BDD, source, and local HTTP tests
+          clean: true
+      - name: Offline BDD/source/local HTTP fixture
         run: node --test ci/offline.test.mjs ci/smoke-fixture.test.mjs
-  deployed-smoke:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - name: Check real currently deployed website (read-only)
+      - name: Live site read-only smoke
         env:
           NEARLI_BASE_URL: https://nearli-social.vercel.app
         run: node --test ci/smoke.test.mjs
