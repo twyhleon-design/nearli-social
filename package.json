@@ -5,6 +5,12 @@
   "type": "module",
   "scripts": {
     "test:offline": "node --test ci/offline.test.mjs ci/smoke-fixture.test.mjs",
-    "test:smoke": "node --test ci/smoke.test.mjs"
+    "test:smoke": "node --test ci/smoke.test.mjs",
+    "bench": "vitest bench --run"
+  },
+  "devDependencies": {
+    "@codspeed/vitest-plugin": "^6.1.1",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
   }
 }
