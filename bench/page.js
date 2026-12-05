@@ -1,7 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 
-const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+// Pages are read once so benchmarks do not measure disk reads.
+const sources = new Map();
+const read = path => {
+  if (!sources.has(path)) sources.set(path, readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+  return sources.get(path);
+};
 const storeKey = 'nearli_experience_v1';
 
 // Loads a page of the site in jsdom and runs its inline script, as a browser
